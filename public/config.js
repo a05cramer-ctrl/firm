@@ -1,1 +1,1 @@
-window.FIRM_CFG = {NAME:"FIRM",TICKER:"FIRM",CA:"",CHAIN:"solana",PAD:"pump.fun",X:"",BUY:"",CHART:"",FEE_WALLET:"",SLIPPAGE_BPS:100};
+window.FIRM_CFG = {NAME:"FIRM",TICKER:"FIRM",CA:"F4vwe7pQycEaGKwzH6Agjo9JH4G7Se7jhicJDYb5pump",CHAIN:"solana",PAD:"pump.fun",X:"https://x.com/usefirmsol",BUY:"https://pump.fun/coin/F4vwe7pQycEaGKwzH6Agjo9JH4G7Se7jhicJDYb5pump",CHART:"https://gmgn.ai/sol/token/F4vwe7pQycEaGKwzH6Agjo9JH4G7Se7jhicJDYb5pump",FEE_WALLET:"",SLIPPAGE_BPS:100};
