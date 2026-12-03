@@ -1,0 +1,22 @@
+{
+  "name": "firm",
+  "version": "1.0.0",
+  "private": true,
+  "description": "FIRM — the buy button that never gets sandwiched",
+  "scripts": {
+    "bundle": "node scripts/bundle.mjs",
+    "test": "npm run bundle && node --test test/*.test.mjs"
+  },
+  "engines": { "node": "22.x" },
+  "dependencies": {
+    "@solana/web3.js": "^1.98.0",
+    "bs58": "^6.0.0",
+    "buffer": "^6.0.3"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
+  },
+  "overrides": {
+    "rpc-websockets": { "uuid": "11.1.0" }
+  }
+}

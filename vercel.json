@@ -1,0 +1,20 @@
+{
+  "functions": {
+    "api/build.js": { "maxDuration": 30 },
+    "api/send.js": { "maxDuration": 15 },
+    "api/coin.js": { "maxDuration": 15 },
+    "api/stats.js": { "maxDuration": 60 },
+    "api/burn.js": { "maxDuration": 60 }
+  },
+  "crons": [{ "path": "/api/burn", "schedule": "17 14 * * *" }],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'; object-src 'none'" },
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FIRM — the buy button that never gets sandwiched</title>
+<meta name="description" content="Buy and sell pump.fun coins at 1% slippage, sent through Jito with jitodontfront so no bundle can front-run you. If the price moves, FIRM re-quotes. It never widens.">
+<meta name="theme-color" content="#08080A">
+<meta property="og:title" content="FIRM — the buy button that never gets sandwiched">
+<meta property="og:description" content="1% slippage. Jito jitodontfront on every swap. Re-quotes instead of widening.">
+<meta property="og:image" content="/assets/img/og.jpg">
+<meta name="twitter:card" content="summary">
+<link rel="icon" type="image/png" href="/assets/img/favicon-64.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="preload" href="/assets/fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/img/f-hero.webp" as="image" type="image/webp">
+<script src="/s1.js"></script>
+<script src="/config.js"></script>
+<style>
+@font-face{font-family:Geist;src:url(/assets/fonts/geist.woff2) format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Geist Mono';src:url(/assets/fonts/geist-mono.woff2) format('woff2');font-weight:100 900;font-display:swap}
+:root{
+  --bg:#08080A;--bg-2:#0D0D11;--ink:#F3F4F6;--ink-2:#A6A9B2;--ink-3:#6C6F79;--ink-4:#45474F;
+  --hair:rgba(255,255,255,.075);--hair-2:rgba(255,255,255,.12);
+  --g:#2BE37A;--g-2:#7CFFB2;--g-ink:#02160A;--g-dim:rgba(43,227,122,.14);
+  --ease:cubic-bezier(.16,1,.3,1);
+  --r:18px;--pad:clamp(20px,4vw,48px);--max:1288px;
+  --sans:Geist,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif;--mono:'Geist Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{overflow-x:clip}
+html{background:var(--bg);color:var(--ink);-webkit-text-size-adjust:100%;scroll-behavior:smooth}
+body{margin:0;font:400 15px/1.55 var(--sans);letter-spacing:-.005em;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-feature-settings:"ss01","cv11"}
+a{color:inherit;text-decoration:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0}
+img{display:block;max-width:100%}
+.mono{font-family:var(--mono);font-feature-settings:normal;letter-spacing:-.01em}
+.num{font-variant-numeric:tabular-nums}
+::selection{background:rgba(43,227,122,.28);color:#fff}
+:focus-visible{outline:1.5px solid var(--g);outline-offset:3px;border-radius:8px}
+
+/* ------- glass ------- */
+.glass{position:relative;border-radius:var(--r);
+  background:linear-gradient(180deg,rgba(30,31,38,.58),rgba(13,13,17,.62));
+  -webkit-backdrop-filter:blur(24px) saturate(150%);backdrop-filter:blur(24px) saturate(150%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.13),inset 0 -1px 0 rgba(255,255,255,.025),0 1px 0 rgba(0,0,0,.6),0 40px 90px -40px rgba(0,0,0,.9)}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(160deg,rgba(255,255,255,.34),rgba(255,255,255,.07) 30%,rgba(255,255,255,.035) 60%,rgba(255,255,255,.14));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+
+/* ------- nav ------- */
+.top{position:sticky;top:0;z-index:40;height:64px;display:flex;align-items:center;gap:20px;padding:0 var(--pad);transition:background .4s var(--ease),box-shadow .4s var(--ease)}
+.top.scrolled{background:rgba(8,8,10,.72);-webkit-backdrop-filter:blur(18px) saturate(140%);backdrop-filter:blur(18px) saturate(140%);box-shadow:0 1px 0 var(--hair)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;letter-spacing:-.02em;font-size:16px}
+.brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.brand .tick{font:500 12px/1 var(--mono);color:var(--ink-3);padding:5px 7px;border-radius:6px;box-shadow:inset 0 0 0 1px var(--hair-2)}
+.nav-links{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-links a{font-size:13.5px;color:var(--ink-2);padding:8px 12px;border-radius:9px;transition:color .2s,background .2s}
+.nav-links a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+.ca-pill{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:999px;font:500 12.5px/1 var(--mono);color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--hair-2);background:rgba(255,255,255,.03);transition:color .2s,box-shadow .2s}
+.ca-pill:hover{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.ca-pill .ca-k{color:var(--ink-3)}
+.ca-pill.copied{color:var(--g);box-shadow:inset 0 0 0 1px rgba(43,227,122,.45)}
+.wallet{position:relative}
+.nav-links+.wallet{margin-left:4px}
+.btn-glass{height:38px;padding:0 16px;border-radius:11px;font-size:13.5px;font-weight:500;color:var(--ink);
+  background:linear-gradient(180deg,rgba(255,255,255,.11),rgba(255,255,255,.04));box-shadow:inset 0 1px 0 rgba(255,255,255,.2),inset 0 0 0 1px rgba(255,255,255,.09),0 6px 20px -8px rgba(0,0,0,.8);transition:background .25s,box-shadow .25s}
+.btn-glass:hover{background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06))}
+.wallet-info{display:flex;align-items:center;gap:10px;height:38px;padding:0 6px 0 12px;border-radius:11px;box-shadow:inset 0 0 0 1px var(--hair-2);background:rgba(255,255,255,.03);font-size:13px}
+.wallet-info .dot{width:7px;height:7px;border-radius:50%;background:var(--g);box-shadow:0 0 10px var(--g)}
+.wallet-info #wallet-sol{color:var(--ink-2)}
+.tier{font:500 11px/1 var(--mono);color:var(--g);padding:5px 7px;border-radius:6px;background:var(--g-dim)}
+.btn-x{height:28px;padding:0 9px;border-radius:8px;font-size:12px;color:var(--ink-3)}
+.btn-x:hover{color:var(--ink);background:rgba(255,255,255,.06)}
+.wallet-picker{position:absolute;right:0;top:calc(100% + 10px);min-width:250px;padding:6px;z-index:60;animation:pop .35s var(--ease)}
+.picker-item{display:flex;align-items:center;gap:10px;width:100%;padding:10px;border-radius:10px;font-size:14px;text-align:left}
+.picker-item:hover{background:rgba(255,255,255,.06)}
+.picker-item img,.picker-dot{width:24px;height:24px;border-radius:7px}
+.picker-dot{background:linear-gradient(135deg,#2a2b33,#15161b);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.picker-empty{padding:12px;font-size:13px;color:var(--ink-2);line-height:1.5}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.98)}to{opacity:1;transform:none}}
+
+/* ------- hero ------- */
+.hero{position:relative;isolation:isolate;padding:clamp(28px,5vh,56px) var(--pad) 64px;
+  --tip-x:0px;--line-y:0px;--band:18px}
+.hero::before{content:"";position:absolute;z-index:-2;inset:-64px 0 0;pointer-events:none;
+  background:radial-gradient(60% 55% at 22% 62%,#15161B 0%,rgba(21,22,27,0) 70%),radial-gradient(40% 40% at 80% 20%,rgba(255,255,255,.025),transparent 70%)}
+#line-canvas{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.hero-grid{max-width:var(--max);margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 432px;gap:clamp(32px,5vw,72px);align-items:start}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font:500 12.5px/1 var(--mono);color:var(--ink-2);letter-spacing:0;padding:8px 12px 8px 10px;border-radius:999px;box-shadow:inset 0 0 0 1px var(--hair-2);background:rgba(255,255,255,.025)}
+.eyebrow i{width:6px;height:6px;border-radius:50%;background:var(--g);box-shadow:0 0 0 3px rgba(43,227,122,.15),0 0 12px var(--g)}
+h1{margin:22px 0 0;font-weight:560;font-size:clamp(40px,5.3vw,78px);line-height:.98;letter-spacing:-.045em;max-width:12.5em;
+  background:linear-gradient(180deg,#fff 0%,#E9EAEE 45%,#A9ACB6 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1 em{font-style:normal;background:linear-gradient(180deg,#fff,#C9CCD3 60%,#8F929C);-webkit-background-clip:text;background-clip:text}
+.sub{margin:22px 0 0;max-width:34em;font-size:clamp(15px,1.25vw,17.5px);line-height:1.55;color:var(--ink-2)}
+.sub b{color:var(--ink);font-weight:500}
+.sub code{font:500 .92em var(--mono);color:var(--g);background:var(--g-dim);padding:1px 6px;border-radius:5px}
+.f-stage{position:relative;height:clamp(250px,40vh,380px);margin-top:4px}
+#f-img{position:absolute;left:-9%;top:50%;width:auto;height:122%;aspect-ratio:1;transform:translateY(-50%);pointer-events:none;user-select:none}
+.line-tag{position:absolute;z-index:2;font:500 11.5px/1 var(--mono);white-space:nowrap;pointer-events:none}
+.tag-price{left:calc(var(--tip-x) + 30px);top:calc(var(--line-y) - var(--band) - 22px);color:var(--g);display:flex;align-items:center;gap:8px}
+.tag-price i{width:5px;height:5px;border-radius:50%;background:var(--g);box-shadow:0 0 8px var(--g)}
+.tag-band{left:calc(var(--tip-x) + 30px);top:calc(var(--line-y) + var(--band) + 10px);color:var(--ink-3)}
+.tag-band b{color:var(--ink-2);font-weight:500}
+.tag-event{left:calc(var(--tip-x) + 136px);top:calc(var(--line-y) - var(--band) - 22px);color:var(--ink);padding:5px 8px;margin-top:-5px;border-radius:7px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--hair-2);animation:tagIn .5s var(--ease)}
+.tag-event.warn{color:#fff}
+.tag-event.good{color:var(--g);background:var(--g-dim);box-shadow:inset 0 0 0 1px rgba(43,227,122,.3)}
+@keyframes tagIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+
+/* ------- trade panel ------- */
+.col-trade{position:relative;z-index:3;display:grid;grid-template-columns:minmax(0,1fr);gap:14px;min-width:0}
+.trade{padding:18px;background:linear-gradient(180deg,rgba(30,31,38,.42),rgba(13,13,17,.5))}
+.trade-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.seg{position:relative;display:inline-grid;grid-template-columns:1fr 1fr;padding:3px;border-radius:11px;background:rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px var(--hair)}
+.seg::before{content:"";position:absolute;top:3px;bottom:3px;left:3px;width:calc(50% - 3px);border-radius:8px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 2px 8px rgba(0,0,0,.5);transition:transform .45s var(--ease)}
+.seg[data-side="sell"]::before{transform:translateX(100%)}
+.side{position:relative;z-index:1;height:32px;min-width:72px;font-size:13.5px;font-weight:500;color:var(--ink-3);transition:color .25s}
+.side.active{color:var(--ink)}
+.head-note{font:500 11.5px/1.3 var(--mono);color:var(--ink-3);text-align:right}
+.head-note b{color:var(--g);font-weight:500}
+.notice{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:11px 12px;border-radius:11px;font-size:13px;line-height:1.45;color:var(--ink);background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.notice i{flex:none;width:7px;height:7px;margin-top:6px;border-radius:50%;background:#fff;opacity:.55}
+.field{display:block;font-size:12px;font-weight:500;color:var(--ink-3);margin:0 0 7px;letter-spacing:.01em}
+.inp-wrap{position:relative;display:flex;align-items:center;height:48px;border-radius:12px;background:rgba(0,0,0,.38);box-shadow:inset 0 0 0 1px var(--hair-2),inset 0 2px 6px rgba(0,0,0,.4);transition:box-shadow .25s}
+.inp-wrap:focus-within{box-shadow:inset 0 0 0 1px rgba(43,227,122,.55),0 0 0 4px rgba(43,227,122,.08),inset 0 2px 6px rgba(0,0,0,.4)}
+.inp{flex:1;min-width:0;height:100%;padding:0 14px;background:none;border:0;outline:0;font:500 14px var(--mono);letter-spacing:-.01em}
+.hint{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--ink-4);font:500 14px var(--mono);pointer-events:none;opacity:0;transition:opacity .15s}
+.inp:invalid+.hint{opacity:1}
+.inp-side{flex:none;margin-right:6px;height:34px;padding:0 11px;border-radius:9px;font-size:12.5px;font-weight:500;color:var(--ink-2);background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--hair)}
+.inp-side:hover{color:var(--ink);background:rgba(255,255,255,.09)}
+.inp-unit{flex:none;margin-right:14px;font:500 13px var(--mono);color:var(--ink-3)}
+.block{margin-top:14px}
+.coin{display:flex;align-items:center;gap:12px;margin-top:10px;padding:10px 12px;border-radius:12px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--hair);animation:tagIn .4s var(--ease)}
+.coin-img,.coin-noimg{flex:none;width:36px;height:36px;border-radius:10px;object-fit:cover;background:#15161b}
+.coin-noimg{display:grid;place-items:center;font-weight:600;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.coin-main{flex:1;min-width:0}
+.coin-name{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coin-name .sym{color:var(--ink-3);font-weight:400}
+.coin-meta{display:flex;gap:8px;align-items:center;margin-top:3px;font-size:12px;color:var(--ink-3);flex-wrap:wrap;row-gap:4px}
+.coin-meta>*{white-space:nowrap}
+.venue{white-space:nowrap;font:500 11px/1 var(--mono);color:var(--ink-2);padding:4px 6px;border-radius:5px;background:rgba(255,255,255,.06)}
+.coin-price{text-align:right;font-size:12.5px}
+.coin-price .usd{color:var(--ink-3);font-size:11.5px;margin-top:2px}
+.err{margin-top:10px;font-size:13px;color:#ffb3b3}
+.sk{display:block;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.04) 0,rgba(255,255,255,.1) 40%,rgba(255,255,255,.04) 80%) 0 0/300% 100%;animation:shim 1.4s linear infinite}
+@keyframes shim{to{background-position:-300% 0}}
+.coin.skel .sk-img{width:36px;height:36px;border-radius:10px}
+.coin.skel .sk-l{height:10px;width:46%}
+.coin.skel .sk-l2{height:10px;width:22%;margin-left:auto}
+.chips{display:flex;gap:6px;margin-top:8px}
+.chip{flex:1;height:30px;border-radius:9px;font:500 12.5px var(--mono);color:var(--ink-2);background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--hair);transition:background .2s,color .2s}
+.chip:hover{color:var(--ink);background:rgba(255,255,255,.08)}
+.small{font-size:12px;color:var(--ink-3)}
+.holdings-list{display:flex;flex-wrap:wrap;gap:6px}
+.holding{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 10px 0 6px;border-radius:9px;font-size:12.5px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--hair)}
+.holding:hover{background:rgba(255,255,255,.08)}
+.holding img{width:20px;height:20px;border-radius:6px}
+.holding .h-amt{color:var(--ink-3)}
+.slip-row{display:flex;align-items:baseline;justify-content:space-between}
+.slip-row .field{margin:0}
+#slippage-val{font:600 15px var(--mono);color:var(--g)}
+.range{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:6px 0 0;background:none;--k:.2}
+.range::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--g) 0,var(--g) calc(var(--k)*100%),rgba(255,255,255,.1) calc(var(--k)*100%))}
+.range::-moz-range-track{height:4px;border-radius:4px;background:rgba(255,255,255,.1)}
+.range::-moz-range-progress{height:4px;border-radius:4px;background:var(--g)}
+.range::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;margin-top:-8px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#D5D7DD 70%);box-shadow:0 0 0 1px rgba(0,0,0,.4),0 2px 8px rgba(0,0,0,.6),0 0 0 5px rgba(43,227,122,.12)}
+.range::-moz-range-thumb{width:20px;height:20px;border:0;border-radius:50%;background:#EDEEF1;box-shadow:0 0 0 1px rgba(0,0,0,.4),0 2px 8px rgba(0,0,0,.6)}
+.scale{display:flex;justify-content:space-between;font:500 11px var(--mono);color:var(--ink-4);margin-top:2px}
+.scale b{color:var(--ink-3);font-weight:500}
+.go{position:relative;width:100%;height:54px;margin-top:16px;border-radius:13px;font-size:15.5px;font-weight:600;letter-spacing:-.01em;color:var(--g-ink);overflow:hidden;
+  background:linear-gradient(180deg,#46F08F,#22D26E);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.18),0 10px 30px -10px rgba(43,227,122,.6),0 0 0 1px rgba(43,227,122,.6);transition:transform .3s var(--ease),box-shadow .3s var(--ease),filter .3s}
+.go::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.45) 50%,transparent 65%) -150% 0/200% 100% no-repeat;transition:background-position 0s}
+.go:not(:disabled):hover{transform:translateY(-1px);box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -1px 0 rgba(0,0,0,.18),0 16px 40px -12px rgba(43,227,122,.75),0 0 0 1px rgba(43,227,122,.8)}
+.go:not(:disabled):hover::after{background-position:150% 0;transition:background-position .9s var(--ease)}
+.go.needs-wallet{color:var(--ink);background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.07));box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 0 0 1px rgba(255,255,255,.12),0 10px 30px -14px rgba(0,0,0,.9)}
+.go:disabled{cursor:not-allowed;color:var(--ink-3);background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px var(--hair)}
+.costs{margin-top:10px;text-align:center;font-size:12px;color:var(--ink-3)}
+.attempts{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
+.att-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-3);margin-bottom:10px}
+.att-head b{font-weight:500;color:var(--ink-2)}
+.meter{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.att{position:relative;padding:9px 10px 8px;border-radius:10px;background:rgba(255,255,255,.03);box-shadow:inset 0 0 0 1px var(--hair);overflow:hidden;transition:background .3s,box-shadow .3s}
+.att::after{content:"";position:absolute;left:10px;right:10px;bottom:0;height:2px;border-radius:2px;background:transparent}
+.att .att-n{font:500 11px var(--mono);color:var(--ink-4)}
+.att .att-s{display:block;margin-top:3px;font-size:12.5px;font-weight:500;color:var(--ink-3)}
+.att.now{box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}.att.now .att-s{color:var(--ink)}
+.att.now::after{background:linear-gradient(90deg,transparent,#fff,transparent) 0 0/50% 100% no-repeat;animation:run 1.1s linear infinite}
+.att.miss .att-s{color:var(--ink-2)}.att.miss::after{background:rgba(255,255,255,.25)}
+.att.ok{background:var(--g-dim);box-shadow:inset 0 0 0 1px rgba(43,227,122,.4)}.att.ok .att-s{color:var(--g)}.att.ok::after{background:var(--g)}
+@keyframes run{from{background-position:-100% 0}to{background-position:200% 0}}
+.attempt-log{list-style:none;margin:10px 0 0;padding:0;font:500 11.5px/1.55 var(--mono);color:var(--ink-2);max-height:132px;overflow:auto}
+.attempt-log li{padding:3px 0 3px 14px;position:relative}
+.attempt-log li::before{content:"";position:absolute;left:2px;top:10px;width:5px;height:1px;background:var(--ink-4)}
+.attempt-log li.good{color:var(--g)}.attempt-log li.bad{color:#fff}
+.attempt-log li.bad::before{background:#fff}
+.att-foot{margin:8px 0 0;font-size:11.5px;color:var(--ink-4)}
+
+/* result */
+.result{padding:20px;opacity:0;transform:translateY(10px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.result.in{opacity:1;transform:none}
+.res-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.res-top h2{margin:0;font-size:15px;font-weight:500;color:var(--ink-2)}
+.res-top .tx{font:500 12px var(--mono);color:var(--ink-2)}.res-top .tx:hover{color:var(--g)}
+.res-big{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+#r-slip{font-size:46px;font-weight:560;letter-spacing:-.04em;line-height:1;color:var(--ink)}
+#r-slip-note{font-size:13px;color:var(--ink-3)}
+.res-lab{font-size:12px;color:var(--ink-3);margin-top:4px}
+.grid{display:grid;grid-template-columns:auto 1fr;gap:9px 16px;margin:18px 0 0;padding-top:16px;border-top:1px solid var(--hair);font-size:13px}
+.grid dt{color:var(--ink-3)}.grid dd{margin:0;text-align:right;font:500 12.5px var(--mono);overflow-wrap:anywhere}
+.risk-viz{margin-top:18px;padding-top:16px;border-top:1px solid var(--hair)}
+.risk-viz h3{margin:0 0 12px;font-size:12.5px;font-weight:500;color:var(--ink-2)}
+.rbar{display:grid;grid-template-columns:74px 1fr auto;align-items:center;gap:10px;font-size:12px;color:var(--ink-3);margin-top:8px}
+.rbar .track{height:8px;border-radius:4px;background:rgba(255,255,255,.04);overflow:hidden}
+.rbar .track,.rbar .fill{display:block}
+.rbar .fill{height:100%;width:var(--w,100%);border-radius:4px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.34) 0 4px,rgba(255,255,255,.16) 4px 8px)}
+.rbar.you .fill{background:var(--g);box-shadow:0 0 10px var(--g)}
+.rbar .v{font:500 12px var(--mono);color:var(--ink-2)}.rbar.you .v{color:var(--g)}
+.risk-text{margin:12px 0 0;font-size:11.5px;line-height:1.55;color:var(--ink-3)}
+
+/* ------- sections ------- */
+.sec{position:relative;max-width:var(--max);margin:0 auto;padding:clamp(72px,11vw,140px) var(--pad) 0}
+.over{display:flex;align-items:center;gap:12px;font:500 12px/1 var(--mono);color:var(--ink-3)}
+.over::before{content:"";width:22px;height:1.5px;background:var(--g);box-shadow:0 0 8px var(--g)}
+.h2{margin:18px 0 0;font-size:clamp(30px,3.6vw,50px);font-weight:560;line-height:1.04;letter-spacing:-.04em;max-width:16em;color:#F4F5F7}
+.h2 .dim{color:var(--ink-3)}
+.lede{margin:18px 0 0;max-width:38em;font-size:16px;color:var(--ink-2)}
+
+/* stats */
+.stats{padding:0}
+.stat-row{display:grid;grid-template-columns:repeat(5,1fr)}
+.stat{padding:22px 24px 24px;border-left:1px solid var(--hair)}
+.stat:first-child{border-left:0}
+.stat-label{font-size:12.5px;color:var(--ink-3)}
+.stat-val{margin-top:10px;font-size:clamp(26px,2.5vw,36px);font-weight:540;letter-spacing:-.035em;line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat-val .unit{font-size:.48em;margin-left:6px;color:var(--ink-3);letter-spacing:0;font-weight:500}
+.stat-val .sk{height:.9em;width:70%;margin-top:.1em}
+.stat.burn .stat-val{color:var(--g)}
+.stats-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:13px 24px;border-top:1px solid var(--hair);font-size:12px;color:var(--ink-3)}
+.stats-foot a:hover{color:var(--ink)}
+.recent-wrap{margin-top:16px;padding:6px 8px}
+.recent-h{display:flex;justify-content:space-between;padding:12px 14px 8px;font-size:12.5px;color:var(--ink-3)}
+.trow{display:grid;grid-template-columns:64px 1.2fr 1fr .6fr .8fr 1.2fr;gap:12px;align-items:center;padding:11px 14px;border-radius:10px;font-size:13px;transition:background .2s}
+.trow:hover{background:rgba(255,255,255,.04)}
+.trow .side.buy{color:var(--g)}.trow .dim{color:var(--ink-3)}.trow .sig{text-align:right}
+.trow .side{height:auto;min-width:0;font-weight:500}
+.empty{padding:14px 14px 16px;font-size:13px;color:var(--ink-3)}
+
+/* why */
+.why{display:grid;grid-template-columns:1.05fr 1fr;gap:clamp(32px,6vw,96px);align-items:end;margin-top:48px}
+.bigfig{font-size:clamp(64px,9vw,128px);font-weight:560;letter-spacing:-.06em;line-height:.9;background:linear-gradient(180deg,#fff,#9C9FA9);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bigfig-txt{margin:16px 0 0;font-size:18px;line-height:1.45;color:var(--ink-2);max-width:24em}
+.bigfig-txt b{color:var(--ink);font-weight:500}
+.src{margin-top:14px;font:500 11.5px var(--mono);color:var(--ink-4)}
+.defaults{padding:24px}
+.defaults h3{margin:0;font-size:13px;font-weight:500;color:var(--ink-2)}
+.dbar{display:grid;grid-template-columns:132px 1fr 52px;gap:14px;align-items:center;margin-top:16px;font-size:13px}
+.dbar .n{color:var(--ink-2)}
+.dbar .t{position:relative;height:30px;border-radius:7px;background:rgba(255,255,255,.025);box-shadow:inset 0 0 0 1px var(--hair)}
+.dbar .f{position:absolute;left:0;top:0;bottom:0;width:var(--w);border-radius:7px;background:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 5px,rgba(255,255,255,.1) 5px 10px);box-shadow:inset 0 1px 0 rgba(255,255,255,.2)}
+.dbar.firm .n{color:var(--ink);font-weight:500}
+.dbar.firm .f{width:2%;min-width:4px;background:var(--g);box-shadow:0 0 14px var(--g)}
+.dbar.firm .f::after{content:"";position:absolute;left:100%;top:50%;width:calc(100vw);max-width:1000px;height:1px;background:linear-gradient(90deg,rgba(43,227,122,.7),rgba(43,227,122,0) 60%)}
+.dbar .t{overflow:hidden}
+.dbar .p{font:600 13px var(--mono);text-align:right}
+.dbar.firm .p{color:var(--g)}
+.defaults .cap{margin-top:18px;padding-top:16px;border-top:1px solid var(--hair);font-size:13px;line-height:1.5;color:var(--ink-2)}
+.defaults .cap b{color:var(--ink);font-weight:500}
+
+/* how */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.step{padding:22px 22px 24px;display:flex;flex-direction:column}
+.step svg{width:100%;height:auto;display:block;margin:-2px 0 18px;border-radius:12px;background:rgba(0,0,0,.28);box-shadow:inset 0 0 0 1px var(--hair)}
+.step .k{font:500 12px var(--mono);color:var(--ink-3)}
+.step h3{margin:8px 0 0;font-size:19px;font-weight:550;letter-spacing:-.02em}
+.step p{margin:10px 0 0;font-size:14px;line-height:1.55;color:var(--ink-2)}
+.step p code,.lede code,.tiers code{font:500 .9em var(--mono);color:var(--g);background:var(--g-dim);padding:1px 5px;border-radius:5px}
+.step ul{margin:14px 0 0;padding:14px 0 0;border-top:1px solid var(--hair);list-style:none;display:grid;gap:7px;font-size:13px;color:var(--ink-2)}
+.step li{display:flex;justify-content:space-between;gap:12px}
+.step li b{font:500 12.5px var(--mono);color:var(--ink);white-space:nowrap}
+
+/* job */
+.job{display:grid;grid-template-columns:1fr 1.1fr;gap:clamp(32px,5vw,80px);align-items:center;margin-top:48px}
+.flow{padding:26px}
+.fnode{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 18px;border-radius:14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--hair)}
+.fnode .l{font-size:14px;font-weight:500}.fnode .s{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.fnode .v{font-size:22px;font-weight:540;letter-spacing:-.03em;text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.fnode .v .unit{font-size:.55em;color:var(--ink-3);margin-left:5px;font-weight:500;letter-spacing:0}
+.fnode .v .sk{height:20px;width:90px}
+.fnode.burn{background:linear-gradient(180deg,rgba(43,227,122,.12),rgba(43,227,122,.05));box-shadow:inset 0 0 0 1px rgba(43,227,122,.32)}
+.fnode.burn .v{color:var(--g)}
+.flink{position:relative;height:38px;margin-left:30px;display:flex;align-items:center;padding-left:22px;font:500 11.5px var(--mono);color:var(--ink-3)}
+.flink::before{content:"";position:absolute;left:0;top:0;bottom:0;width:1.5px;background:linear-gradient(var(--g),rgba(43,227,122,.35));box-shadow:0 0 8px rgba(43,227,122,.6)}
+.flink b{color:var(--g);font-weight:500;margin-right:6px}
+#last-burn{margin-top:14px;font-size:12.5px;color:var(--ink-3)}
+#last-burn a{color:var(--ink-2)}#last-burn a:hover{color:var(--g)}
+.tiers{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.tier-card{padding:18px;border-radius:14px;box-shadow:inset 0 0 0 1px var(--hair);background:rgba(255,255,255,.02)}
+.tier-card .pc{font-size:34px;font-weight:560;letter-spacing:-.04em}
+.tier-card .who{font-size:13px;color:var(--ink-2);margin-top:4px}
+.tier-card.hold{box-shadow:inset 0 0 0 1px rgba(43,227,122,.35);background:linear-gradient(180deg,rgba(43,227,122,.08),transparent)}
+.tier-card.hold .pc{color:var(--g)}
+
+/* built on */
+.credits{display:grid;grid-template-columns:repeat(4,1fr);margin-top:40px;border-top:1px solid var(--hair)}
+.credit{padding:24px 24px 6px 0}
+.credit+.credit{padding-left:24px;border-left:1px solid var(--hair)}
+.credit .nm{font-size:20px;font-weight:560;letter-spacing:-.03em}
+.credit p{margin:8px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.5}
+
+/* footer */
+.foot{max-width:var(--max);margin:clamp(80px,12vw,150px) auto 0;padding:0 var(--pad) 40px}
+.foot-card{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:22px 24px}
+.foot-brand{display:flex;align-items:center;gap:14px}
+.foot-brand img{width:44px;height:44px;border-radius:12px;box-shadow:0 0 0 1px rgba(255,255,255,.1)}
+.foot-brand .t{font-weight:600;font-size:17px;letter-spacing:-.02em}
+.foot-brand .s{font-size:13px;color:var(--ink-3)}
+.foot-links{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.foot-links a.lk{height:32px;display:inline-flex;align-items:center;padding:0 12px;border-radius:999px;font-size:13px;color:var(--ink-2);box-shadow:inset 0 0 0 1px var(--hair-2)}
+.foot-links a.lk:hover{color:var(--ink);box-shadow:inset 0 0 0 1px rgba(255,255,255,.25)}
+.legal{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:20px;padding:0 4px;font-size:12px;color:var(--ink-4)}
+.legal a:hover{color:var(--ink-2)}
+
+/* ------- reveal on scroll ------- */
+.rv{opacity:0;transform:translateY(18px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
+.rv.on{opacity:1;transform:none}
+
+/* ------- intro ------- */
+#intro{display:none}
+.intro-on #intro{display:block;position:fixed;inset:0;z-index:100;background:var(--bg)}
+.intro-on #intro.drawn{background:transparent}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#intro-skip{position:absolute;right:20px;bottom:20px;height:30px;padding:0 12px;border-radius:999px;font:500 12px var(--mono);color:var(--ink-3);box-shadow:inset 0 0 0 1px var(--hair-2);background:rgba(8,8,10,.6)}
+#intro-skip:hover{color:var(--ink)}
+
+/* ------- responsive ------- */
+@media (max-width:1080px){
+  .hero-grid{grid-template-columns:minmax(0,1fr) 400px}
+  .stat-row{grid-template-columns:repeat(3,1fr)}
+  .stat:nth-child(4){border-left:0}
+  .stat:nth-child(n+4){border-top:1px solid var(--hair)}
+  .credits{grid-template-columns:1fr 1fr}
+  .credit:nth-child(3){padding-left:0;border-left:0}
+}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:minmax(0,1fr);gap:8px}
+  .why,.job{grid-template-columns:1fr}
+  .steps{grid-template-columns:1fr}
+  .tag-event{left:calc(var(--tip-x) + 30px);top:calc(var(--line-y) + var(--band) + 30px)}
+  .tag-band{white-space:nowrap}
+}
+@media (max-width:640px){
+  body{font-size:14.5px}
+  .top{height:56px;gap:10px}
+  .nav-links a{display:none}
+  .nav-links{margin-left:auto}
+  .nav-links .ca-pill{display:none}
+  .brand .tick{display:none}
+  .hero{padding-top:18px;padding-bottom:40px}
+  .eyebrow{font-size:11px;padding:7px 10px 7px 9px}
+  h1{margin-top:16px;font-size:clamp(36px,10.6vw,46px);line-height:1}
+  .sub{margin-top:14px;font-size:14.5px}
+  .sub .long{display:none}
+  .f-stage{height:150px;margin-top:18px}
+  #f-img{left:-12%;height:135%}
+  .tag-price{left:calc(var(--tip-x) + 22px)}
+  .tag-band{left:calc(var(--tip-x) + 22px)}
+  .tag-event{left:calc(var(--tip-x) + 22px);top:auto;bottom:calc(100% - var(--line-y) + var(--band) + 32px)}
+  .trade{padding:14px}
+  .wallet-info{white-space:nowrap;gap:8px}
+  .wallet-info #wallet-sol{display:none}
+  .stat-row{grid-template-columns:1fr 1fr}
+  .stat{padding:18px}
+  .stat:nth-child(n){border-left:0;border-top:1px solid var(--hair)}
+  .stat:nth-child(1),.stat:nth-child(2){border-top:0}
+  .stat:nth-child(2n){border-left:1px solid var(--hair)}
+  .stat:nth-child(5){grid-column:1/-1}
+  .stats-foot{padding:12px 18px}
+  .trow{grid-template-columns:48px 1fr .8fr .9fr;gap:8px;padding:10px 8px;font-size:12.5px}
+  .trow span:nth-child(4),.trow span:nth-child(6){display:none}
+  .dbar{grid-template-columns:96px 1fr 44px;gap:10px;font-size:12.5px}
+  .defaults{padding:18px}
+  .credits{grid-template-columns:1fr}
+  .credit,.credit+.credit{padding:20px 0 4px;border-left:0}
+  .credit+.credit{border-top:1px solid var(--hair)}
+  .tiers{grid-template-columns:1fr 1fr}
+  .tier-card .pc{font-size:28px}
+  .flow{padding:16px}
+  .fnode{padding:14px}
+  .fnode .v{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+  .rv{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+<div id="intro" aria-hidden="true"><canvas id="intro-canvas"></canvas><button id="intro-skip" type="button">Skip</button></div>
+
+<header id="top" class="top">
+  <a class="brand" href="/" aria-label="FIRM home"><img src="/assets/img/mark-96.webp" alt="" width="30" height="30"><span data-cfg="NAME">FIRM</span><span class="tick">$<span data-cfg="TICKER">FIRM</span></span></a>
+  <nav class="nav-links" aria-label="Links">
+    <a data-cfg-href="BUY" target="_blank" rel="noopener" hidden>Buy $FIRM</a>
+    <a data-cfg-href="CHART" target="_blank" rel="noopener" hidden>Chart</a>
+    <a data-cfg-href="X" target="_blank" rel="noopener" hidden>X</a>
+    <button class="ca-pill" type="button" title="Copy contract address" hidden><span class="ca-k">CA</span><span class="ca-val"></span></button>
+  </nav>
+  <div id="wallet" class="wallet">
+    <button id="wallet-connect" class="btn-glass" type="button">Connect wallet</button>
+    <div id="wallet-info" class="wallet-info" hidden>
+      <span class="dot"></span><span id="wallet-addr" class="mono"></span><span id="wallet-sol" class="mono"></span><span id="wallet-tier" class="tier" hidden></span>
+      <button id="wallet-disconnect" class="btn-x" type="button">Disconnect</button>
+    </div>
+    <div id="wallet-picker" class="wallet-picker glass" role="menu" hidden></div>
+  </div>
+</header>
+
+<main>
+  <section id="hero" class="hero">
+    <canvas id="line-canvas" aria-hidden="true"></canvas>
+    <span class="line-tag tag-price" aria-hidden="true"><i></i>your price</span>
+    <span class="line-tag tag-band" aria-hidden="true"><b id="tag-band">± 1.0%</b> &nbsp;never widened</span>
+    <span id="tag-event" class="line-tag tag-event" aria-live="polite" hidden></span>
+    <div class="hero-grid">
+      <div class="col-copy">
+        <span class="eyebrow"><i></i>Jito-protected swaps for pump.fun</span>
+        <h1>The buy button that never gets <em>sandwiched.</em></h1>
+        <p class="sub">Paste a CA. FIRM trades it at <b>1% slippage</b> with Jito's <code>jitodontfront</code> on the swap, so a bundle that tries to front-run you is rejected.<span class="long"> If the price moves, it re-quotes at the same 1%. It never widens.</span></p>
+        <div class="f-stage"><img id="f-img" src="/assets/img/f-hero.webp" srcset="/assets/img/f-hero-s.webp 520w, /assets/img/f-hero.webp 1000w" sizes="(max-width:640px) 260px, 420px" width="1000" height="1000" alt="FIRM: a glass F with a green light running out of its middle arm" fetchpriority="high"></div>
+      </div>
+
+      <div class="col-trade">
+        <section id="trade" class="trade glass" aria-label="Trade">
+          <div class="trade-head">
+            <div id="side-toggle" class="seg" data-side="buy" role="tablist">
+              <button id="side-buy" class="side active" data-side="buy" type="button" role="tab" aria-selected="true">Buy</button>
+              <button id="side-sell" class="side" data-side="sell" type="button" role="tab" aria-selected="false">Sell</button>
+            </div>
+            <div class="head-note">Jito · <b>jitodontfront</b><br>max 3 attempts</div>
+          </div>
+
+          <div id="trading-off" class="notice" role="alert" hidden><i></i><span id="trading-off-text"></span></div>
+
+          <label class="field" for="ca-input">Token address (CA)</label>
+          <div class="inp-wrap">
+            <input id="ca-input" class="inp" autocomplete="off" spellcheck="false" required aria-describedby="ca-hint">
+            <span id="ca-hint" class="hint">Paste a contract address</span>
+            <button id="ca-paste" class="inp-side" type="button">Paste</button>
+          </div>
+          <div id="holdings" class="block" hidden>
+            <div class="field">Or pick from your wallet</div>
+            <div id="holdings-list" class="holdings-list"></div>
+          </div>
+          <div id="coin" class="coin" hidden>
+            <img id="coin-img" class="coin-img" alt=""><span id="coin-noimg" class="coin-noimg" hidden></span>
+            <div class="coin-main">
+              <div class="coin-name"><span id="coin-name"></span> <span id="coin-symbol" class="sym"></span></div>
+              <div class="coin-meta"><span id="coin-venue" class="venue"></span><span id="coin-progress"></span></div>
+            </div>
+            <div class="coin-price"><div id="coin-price-sol" class="mono"></div><div id="coin-price-usd" class="mono usd"></div></div>
+          </div>
+          <div id="coin-skeleton" class="coin skel" hidden><span class="sk sk-img"></span><span class="sk sk-l"></span><span class="sk sk-l2"></span></div>
+          <div id="coin-error" class="err" hidden></div>
+
+          <div id="amount-buy" class="block">
+            <label class="field" for="amount-sol">Amount</label>
+            <div class="inp-wrap"><input id="amount-sol" class="inp" inputmode="decimal" autocomplete="off" required><span class="hint">0.00</span><span class="inp-unit">SOL</span></div>
+            <div class="chips"><button class="chip" data-sol="0.05" type="button">0.05</button><button class="chip" data-sol="0.1" type="button">0.1</button><button class="chip" data-sol="0.5" type="button">0.5</button><button class="chip" data-sol="1" type="button">1</button></div>
+          </div>
+          <div id="amount-sell" class="block" hidden>
+            <label class="field" for="amount-pct">Amount of your bag</label>
+            <div class="inp-wrap"><input id="amount-pct" class="inp" inputmode="decimal" autocomplete="off" required><span class="hint">0</span><span class="inp-unit">%</span></div>
+            <div class="chips"><button class="chip" data-pct="25" type="button">25%</button><button class="chip" data-pct="50" type="button">50%</button><button class="chip" data-pct="100" type="button">100%</button></div>
+            <div id="sell-held" class="small" style="margin-top:8px"></div>
+          </div>
+
+          <div class="block">
+            <div class="slip-row"><label class="field" for="slippage">Slippage</label><span id="slippage-val">1.0%</span></div>
+            <input id="slippage" class="range" type="range" min="0.5" max="3" step="0.1" value="1">
+            <div class="scale"><span>0.5%</span><b>same on every retry</b><span>3% max</span></div>
+          </div>
+
+          <button id="trade-go" class="go" type="button" disabled>Connect a wallet</button>
+          <div id="costs" class="costs"></div>
+
+          <div id="attempts" class="attempts" aria-live="polite" hidden>
+            <div class="att-head"><b>Live</b><span>same slippage every attempt</span></div>
+            <div id="attempt-meter" class="meter">
+              <div class="att" data-n="1"><span class="att-n">1/3</span><span class="att-s">idle</span></div>
+              <div class="att" data-n="2"><span class="att-n">2/3</span><span class="att-s">idle</span></div>
+              <div class="att" data-n="3"><span class="att-n">3/3</span><span class="att-s">idle</span></div>
+            </div>
+            <ol id="attempt-log" class="attempt-log"></ol>
+            <p class="att-foot">Each attempt is a new transaction at the current price, so each one needs your signature.</p>
+          </div>
+        </section>
+
+        <section id="result" class="result glass" hidden>
+          <div class="res-top"><h2 id="result-title">Filled</h2><a id="r-tx" class="tx" target="_blank" rel="noopener"></a></div>
+          <div class="res-big"><span id="r-slip" class="num">—</span><span id="r-slip-note"></span></div>
+          <div class="res-lab">Realized slippage · quote vs fill</div>
+          <dl id="result-grid" class="grid">
+            <dt>Quoted price</dt><dd id="r-quoted"></dd>
+            <dt>Filled price</dt><dd id="r-filled"></dd>
+            <dt id="r-received-label">Tokens received</dt><dd id="r-received"></dd>
+            <dt>FIRM fee</dt><dd id="r-fee"></dd>
+            <dt>Jito tip</dt><dd id="r-tip"></dd>
+            <dt>Attempts</dt><dd id="r-attempts"></dd>
+          </dl>
+          <div class="risk-viz">
+            <h3>What 20% slippage would have risked on this quote</h3>
+            <div class="rbar"><span>At 20%</span><span class="track"><span class="fill"></span></span><span id="r-risk-20-val" class="v"></span></div>
+            <div class="rbar you"><span id="r-risk-you-label">Your 1.0%</span><span class="track"><span id="r-risk-you-bar" class="fill"></span></span><span id="r-risk-you-val" class="v"></span></div>
+            <p id="r-risk" class="risk-text"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <section id="live" class="sec" style="padding-top:clamp(24px,4vw,40px)">
+    <div class="stats glass rv">
+      <div class="stat-row">
+        <div class="stat"><div class="stat-label">Trades routed</div><div id="s-trades" class="stat-val"><span class="sk"></span></div></div>
+        <div class="stat"><div class="stat-label">Volume</div><div id="s-volume" class="stat-val"><span class="sk"></span></div></div>
+        <div class="stat"><div class="stat-label">Avg realized slippage</div><div id="s-slip" class="stat-val"><span class="sk"></span></div></div>
+        <div class="stat"><div class="stat-label">Re-quotes</div><div id="s-retries" class="stat-val"><span class="sk"></span></div></div>
+        <div class="stat burn"><div class="stat-label">$FIRM burned</div><div id="s-burned" class="stat-val"><span class="sk"></span></div></div>
+      </div>
+      <div class="stats-foot"><span id="stats-note">Reading the fee wallet…</span><a href="/api/stats" target="_blank" rel="noopener" class="mono">/api/stats ↗</a></div>
+    </div>
+    <div class="recent-wrap glass rv">
+      <div class="recent-h"><span>Last trades through FIRM</span><span class="mono">side · size · realized · attempts</span></div>
+      <div id="recent"><div class="empty"><span class="sk" style="height:12px;width:40%"></span></div></div>
+    </div>
+  </section>
+
+  <section id="why" class="sec">
+    <div class="over rv">Why 1%</div>
+    <h2 class="h2 rv">Your slippage is the sandwich. <span class="dim">Wide slippage is what pays the bot.</span></h2>
+    <div class="why">
+      <div class="rv">
+        <div class="bigfig num">$29.7M</div>
+        <p class="bigfig-txt">taken by sandwich bots on Solana in a year, before costs. <b>96% of it on pump.fun coins.</b></p>
+        <div class="src">Source: Bitquery</div>
+      </div>
+      <div class="defaults glass rv">
+        <h3>Default slippage</h3>
+        <div class="dbar"><span class="n">Inferno</span><span class="t"><span class="f" style="--w:100%"></span></span><span class="p">50%</span></div>
+        <div class="dbar"><span class="n">Terminal / Padre</span><span class="t"><span class="f" style="--w:40%"></span></span><span class="p">20%</span></div>
+        <div class="dbar firm"><span class="n">FIRM</span><span class="t"><span class="f"></span></span><span class="p">1%</span></div>
+        <p class="cap">The wider your slippage, the more a bot can take from you. FIRM defaults to 1%, lets you pick 0.5–3%, and the server refuses anything above 3%.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" class="sec">
+    <div class="over rv">How it works</div>
+    <h2 class="h2 rv">Three steps. The slippage you set is the slippage you get.</h2>
+    <div class="steps">
+      <article class="step glass rv">
+        <svg viewBox="0 0 320 120" aria-hidden="true"><defs><linearGradient id="g1" x1="0" x2="1"><stop offset="0" stop-color="#2BE37A"/><stop offset="1" stop-color="#2BE37A" stop-opacity=".4"/></linearGradient></defs>
+          <rect x="24" y="44" width="272" height="32" rx="9" fill="rgba(255,255,255,.04)" stroke="rgba(255,255,255,.12)"/>
+          <text x="38" y="64" fill="#6C6F79" font-family="Geist Mono,monospace" font-size="11">paste CA</text>
+          <line x1="24" y1="98" x2="296" y2="98" stroke="rgba(255,255,255,.1)" stroke-width="3" stroke-linecap="round"/>
+          <line x1="24" y1="98" x2="78" y2="98" stroke="url(#g1)" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="78" cy="98" r="6" fill="#EDEEF1"/>
+          <text x="24" y="30" fill="#A6A9B2" font-family="Geist Mono,monospace" font-size="11">CA</text>
+          <text x="296" y="30" fill="#2BE37A" font-family="Geist Mono,monospace" font-size="11" text-anchor="end">1.0%</text></svg>
+        <span class="k">01</span>
+        <h3>Paste a CA. Keep it at 1%.</h3>
+        <p>pump.fun and PumpSwap coins route through PumpPortal, everything else through Jupiter. The quote comes from simulating the exact transaction.</p>
+        <ul><li>Default <b>1%</b></li><li>Range <b>0.5–3%</b></li><li>Above 3% <b>refused</b></li></ul>
+      </article>
+      <article class="step glass rv">
+        <svg viewBox="0 0 320 120" aria-hidden="true">
+          <rect x="24" y="22" width="80" height="76" rx="9" fill="rgba(43,227,122,.10)" stroke="rgba(43,227,122,.55)"/>
+          <text x="64" y="54" fill="#2BE37A" font-family="Geist Mono,monospace" font-size="11" text-anchor="middle">your tx</text>
+          <text x="64" y="72" fill="#6C6F79" font-family="Geist Mono,monospace" font-size="10" text-anchor="middle">index 0</text>
+          <rect x="120" y="22" width="80" height="76" rx="9" fill="none" stroke="rgba(255,255,255,.14)" stroke-dasharray="4 4"/>
+          <rect x="216" y="22" width="80" height="76" rx="9" fill="none" stroke="rgba(255,255,255,.14)" stroke-dasharray="4 4"/>
+          <text x="208" y="64" fill="#A6A9B2" font-family="Geist Mono,monospace" font-size="10.5" text-anchor="middle">no bundle goes first</text>
+          <line x1="8" y1="60" x2="24" y2="60" stroke="#2BE37A" stroke-width="1.5"/></svg>
+        <span class="k">02</span>
+        <h3>Marked so no one goes first.</h3>
+        <p>FIRM adds the <code>jitodontfront</code> account, read-only, to the swap and sends it to Jito's block engine. Jito rejects any bundle that puts a transaction in front of yours. If Jito is down, Helius sends it.</p>
+        <ul><li>Simulated before you sign <b>2x</b></li><li>Jito tip <b>0.00001–0.001 SOL</b></li></ul>
+      </article>
+      <article class="step glass rv">
+        <svg viewBox="0 0 320 120" aria-hidden="true">
+          <line x1="24" y1="49" x2="296" y2="49" stroke="rgba(255,255,255,.18)"/><line x1="24" y1="71" x2="296" y2="71" stroke="rgba(255,255,255,.18)"/>
+          <polyline points="24,60 40,57 52,63 66,52 78,66 92,40 104,31 116,58 132,62 146,46 160,82 172,90 186,63 200,57 214,64 228,55 242,62 256,59 270,61 296,60" fill="none" stroke="rgba(255,255,255,.4)" stroke-width="1.2"/>
+          <line x1="24" y1="60" x2="296" y2="60" stroke="#2BE37A" stroke-width="1.6"/>
+          <g font-family="Geist Mono,monospace" font-size="10"><text x="98" y="22" fill="#A6A9B2" text-anchor="middle">re-quote</text><text x="166" y="108" fill="#A6A9B2" text-anchor="middle">re-quote</text><text x="262" y="22" fill="#2BE37A" text-anchor="middle">filled</text></g>
+          <g fill="#08080A" stroke-width="1.5"><circle cx="98" cy="60" r="5" stroke="#A6A9B2"/><circle cx="166" cy="60" r="5" stroke="#A6A9B2"/><circle cx="262" cy="60" r="5" stroke="#2BE37A" fill="#2BE37A"/></g></svg>
+        <span class="k">03</span>
+        <h3>Price moved? Re-quote, never widen.</h3>
+        <p>If the price moves past your slippage, FIRM builds a new transaction at the new price with the same tolerance and asks you to sign again. A transaction that did not land is retried only after it expires, so nothing fills twice.</p>
+        <ul><li>Attempts <b>up to 3</b></li><li>Slippage on retry <b>unchanged</b></li></ul>
+      </article>
+    </div>
+  </section>
+
+  <section id="job" class="sec">
+    <div class="over rv">The coin's job</div>
+    <div class="job">
+      <div>
+        <h2 class="h2 rv">Every fee buys $FIRM and burns it.</h2>
+        <p class="lede rv">FIRM takes 0.5% of each trade in SOL, inside the same transaction, to the fee wallet. Once a day the burn job swaps the fee wallet's SOL for $FIRM and burns all of it. Hold 1,000,000 $FIRM and your fee drops to 0.25%.</p>
+        <div class="tiers rv">
+          <div class="tier-card"><div class="pc num">0.5%</div><div class="who">of the trade, in SOL</div></div>
+          <div class="tier-card hold"><div class="pc num">0.25%</div><div class="who">if you hold 1,000,000 $FIRM</div></div>
+        </div>
+      </div>
+      <div class="flow glass rv">
+        <div class="fnode"><div><div class="l">Fee wallet</div><div class="s">SOL received from trades</div></div><div id="s-fees" class="v"><span class="sk"></span></div></div>
+        <div class="flink"><b>daily</b> 14:17 UTC · swap via Jupiter, keeps 0.02 SOL</div>
+        <div class="fnode"><div><div class="l">$FIRM bought</div><div class="s">with the fee wallet's SOL</div></div><div id="s-bought" class="v"><span class="sk"></span></div></div>
+        <div class="flink"><b>then</b> BurnChecked, all of it</div>
+        <div class="fnode burn"><div><div class="l">Burned</div><div class="s">supply gone for good</div></div><div class="v mono" style="font-size:13px;letter-spacing:0">FIRMBURN</div></div>
+        <div id="last-burn"><span class="sk" style="height:12px;width:50%"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="built" class="sec">
+    <div class="over rv">Built on</div>
+    <div class="credits rv">
+      <div class="credit"><div class="nm">Jito</div><p>Block engine relay with <span class="mono">bundleOnly</span> and the <span class="mono">jitodontfront</span> marker.</p></div>
+      <div class="credit"><div class="nm">PumpPortal · pump.fun</div><p>Routes for coins on the bonding curve and on PumpSwap.</p></div>
+      <div class="credit"><div class="nm">Jupiter</div><p>Routes for every other token, and the daily $FIRM buy.</p></div>
+      <div class="credit"><div class="nm">Helius</div><p>RPC, simulation, token data and the on-chain stats. Fallback sender.</p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="foot-card glass">
+    <div class="foot-brand"><img src="/assets/img/mark-96.webp" alt="" width="44" height="44"><div><div class="t">$<span data-cfg="TICKER">FIRM</span></div><div class="s">Non-custodial. Your keys never leave your wallet.</div></div></div>
+    <div class="foot-links">
+      <button class="ca-pill" type="button" title="Copy contract address" hidden><span class="ca-k">CA</span><span class="ca-val"></span></button>
+      <a class="lk" data-cfg-href="X" target="_blank" rel="noopener" hidden>X</a>
+      <a class="lk" data-cfg-href="BUY" target="_blank" rel="noopener" hidden>pump.fun</a>
+      <a class="lk" data-cfg-href="CHART" target="_blank" rel="noopener" hidden>Chart</a>
+    </div>
+  </div>
+  <div class="legal"><span>FIRM builds and checks the transaction; your wallet signs it. Trading memecoins can lose you money.</span><a href="/api/stats" target="_blank" rel="noopener" class="mono">/api/stats</a></div>
+</footer>
+
+<script src="/s2.js"></script>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
